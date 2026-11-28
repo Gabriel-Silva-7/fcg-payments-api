@@ -2,6 +2,7 @@ using System.Diagnostics;
 using FCG.Payments.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Xunit;
 
 namespace FCG.Payments.Tests.Diagnostics;
 
