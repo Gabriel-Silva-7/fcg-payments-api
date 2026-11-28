@@ -1,4 +1,5 @@
 using FCG.Payments;
+using FCG.Payments.Diagnostics;
 using FCG.Payments.Persistence;
 using FCG.Payments.Messaging;
 using FCG.Payments.Simulation;
@@ -45,6 +46,7 @@ if (!builder.Environment.IsDevelopment())
     builder.Logging.AddFilter("MassTransit", LogLevel.None);
     // O framework inclui caminho/query brutos nos logs HTTP; podem conter dados sensíveis.
     builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
+    builder.Logging.AddStructuredLogging();
 }
 builder.Services.AddHealthChecks().AddCheck<PaymentsStorageHealthCheck>("payments-storage", tags: ["ready"]);
 var app = builder.Build();
@@ -53,6 +55,7 @@ if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Database.MigrateAsync();
 }
+app.UseCorrelationId();
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
