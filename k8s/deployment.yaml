@@ -29,6 +29,7 @@ spec:
           imagePullPolicy: Never
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities: {drop: [ALL]}
           ports: [{name: http, containerPort: 8080}]
           envFrom:
@@ -50,3 +51,8 @@ spec:
             httpGet: {path: /health/ready, port: http}
             periodSeconds: 3
             timeoutSeconds: 5
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
